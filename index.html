@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meja Kerja Retro · Tatap Muka</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Patrick+Hand&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dot: #e6e8ec;
+      --dot-color: #c2c6ce;
+      --ink: #1e1e1e;
+      --cream: #f7f3eb;
+      --orange: #e87a38;
+      --olive: #4e5d42;
+      --sage: #9aa985;
+      --leather: #6e4c36;
+      --sky: #b7c9d9;
+      --lcd: #c9d8b6;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg-dot);
+      background-image: radial-gradient(var(--dot-color) 1.6px, transparent 1.6px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .font-mono-retro {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-hand {
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    /* Neo-Brutalist Retro Card Styles */
+    .retro-card {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      border-radius: 1rem;
+    }
+
+    .retro-pill {
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+      border-radius: 9999px;
+    }
+
+    .retro-btn {
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+    }
+
+    .retro-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    .retro-input {
+      border: 2px solid var(--ink);
+      border-radius: 0.6rem;
+      background: #ffffff;
+      outline: none;
+    }
+
+    .retro-input:focus {
+      box-shadow: 2px 2px 0px var(--orange);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #a3a3a3;
+      border-radius: 999px;
+    }
+
+    /* Animations */
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-90px) scale(1.4); opacity: 0; }
+    }
+    .animate-float-up {
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    @keyframes waterDrop {
+      0% { transform: translateY(-8px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(18px); opacity: 0; }
+    }
+    .animate-drop {
+      animation: waterDrop 0.8s ease-in forwards;
+    }
+
+    .mirror-video {
+      transform: scaleX(-1);
+    }
+
+    /* Polaroid hover lift */
+    .polaroid-card {
+      border: 2px solid var(--ink);
+      box-shadow: 2px 3px 0px rgba(30,30,30,0.9);
+      transition: transform 0.2s ease, z-index 0.2s;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) scale(1.06) !important;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-5 lg:p-6">
+
+  <!-- TOAST NOTIFICATION (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTAINER -->
+  <div class="max-w-[1440px] mx-auto space-y-5">
+
+    <!-- 1. HEADER ATAS -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Date Pill -->
+        <div id="header-date" class="retro-pill bg-[#f7f3eb] px-4 py-1.5 text-sm sm:text-base font-bold tracking-tight">
+          Selasa, 1 Desember 2026
+        </div>
+        <!-- Digital Clock Pill -->
+        <div id="header-clock" class="retro-pill bg-[#1e1e1e] text-[#e87a38] font-mono-retro px-4 py-1.5 text-sm sm:text-base font-bold tracking-widest">
+          00:00:00
+        </div>
+        <!-- Dynamic Greeting -->
+        <h1 id="header-greeting" class="text-lg sm:text-xl font-bold tracking-wider uppercase text-[#1e1e1e] ml-1">
+          SELAMAT SIANG
+        </h1>
+      </div>
+
+      <!-- Quick Meeting Room Button -->
+      <button onclick="openMeetingModal()" class="retro-pill retro-btn bg-[#f7f3eb] hover:bg-[#fff9ed] px-4 py-1.5 flex items-center gap-2.5 text-sm font-bold">
+        <span>📹 RUANG TATAP MUKA</span>
+        <span id="header-live-badge" class="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono-retro border border-[#1e1e1e] bg-gray-200 text-gray-700">
+          <span id="header-live-dot" class="w-2 h-2 rounded-full bg-gray-500"></span>
+          <span id="header-live-text">OFFLINE</span>
+        </span>
+      </button>
+    </header>
+
+    <!-- MAIN 4-COLUMN DESK GRID -->
+    <main class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- ==========================================
+           KOLOM KIRI (xl:col-span-3)
+      =========================================== -->
+      <section class="xl:col-span-3 space-y-5">
+
+        <!-- Rak Dekorasi Interaktif -->
+        <div class="relative pt-2 px-1">
+          <!-- Badge Siram Tanaman -->
+          <div class="flex justify-center mb-1">
+            <button onclick="waterPlant()" class="retro-pill retro-btn bg-[#f7f3eb] hover:bg-[#e8f5e9] px-3 py-0.5 text-xs font-bold flex items-center gap-1.5">
+              <span>💧💧💧</span>
+              <span id="plant-status-text">segar</span>
+            </button>
+          </div>
+          <!-- Water drops container -->
+          <div id="water-drops" class="pointer-events-none absolute top-9 left-[22%] flex gap-1.5 z-10"></div>
+
+          <!-- SVG Rak Kayu -->
+          <svg viewBox="0 0 320 115" class="w-full h-auto drop-shadow-[2px_2px_0px_#1e1e1e]">
+            <!-- Pot Tanaman Tersenyum -->
+            <g transform="translate(22, 16)">
+              <!-- Daun & Bunga -->
+              <path d="M26 32 C12 20, 12 8, 24 14 C24 2, 36 2, 36 14 C48 8, 48 20, 34 32 Z" fill="#82a866" stroke="#1e1e1e" stroke-width="2.5"/>
+              <circle cx="30" cy="14" r="6" fill="#e87a38" stroke="#1e1e1e" stroke-width="2"/>
+              <circle cx="30" cy="14" r="2.2" fill="#f7f3eb"/>
+              <!-- Pot -->
+              <path d="M12 32 L48 32 L44 64 L16 64 Z" fill="#e6919c" stroke="#1e1e1e" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="9" y="28" width="42" height="8" rx="3" fill="#f0a6b0" stroke="#1e1e1e" stroke-width="2.5"/>
+              <!-- Wajah Tersenyum -->
+              <circle cx="24" cy="46" r="2" fill="#1e1e1e"/>
+              <circle cx="36" cy="46" r="2" fill="#1e1e1e"/>
+              <path d="M26 52 Q30 56 34 52" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Teko Kecil -->
+            <g transform="translate(82, 46)">
+              <path d="M8 22 L-4 10" stroke="#1e1e1e" stroke-width="3" stroke-linecap="round"/>
+              <rect x="6" y="10" width="24" height="24" rx="5" fill="#8ec5b9" stroke="#1e1e1e" stroke-width="2.5"/>
+              <path d="M30 14 C38 14, 38 28, 30 28" fill="none" stroke="#1e1e1e" stroke-width="2.5"/>
+              <rect x="11" y="6" width="14" height="4" rx="2" fill="#f7f3eb" stroke="#1e1e1e" stroke-width="2"/>
+            </g>
+
+            <!-- Buku-Buku -->
+            <g transform="translate(132, 24)">
+              <rect x="0" y="10" width="16" height="46" rx="2" fill="#e87a38" stroke="#1e1e1e" stroke-width="2.5"/>
+              <line x1="4" y1="18" x2="12" y2="18" stroke="#1e1e1e" stroke-width="2"/>
+              <rect x="16" y="4" width="18" height="52" rx="2" fill="#4e5d42" stroke="#1e1e1e" stroke-width="2.5"/>
+              <line x1="20" y1="14" x2="30" y2="14" stroke="#f7f3eb" stroke-width="2"/>
+              <rect x="34" y="12" width="15" height="44" rx="2" fill="#b7c9d9" stroke="#1e1e1e" stroke-width="2.5"/>
+              <rect x="49" y="8" width="14" height="48" rx="2" fill="#f7f3eb" stroke="#1e1e1e" stroke-width="2.5"/>
+              <path d="M64 14 L78 10 L88 54 L74 56 Z" fill="#6e4c36" stroke="#1e1e1e" stroke-width="2.5"/>
+            </g>
+
+            <!-- Piala JUARA -->
+            <g transform="translate(238, 22)">
+              <path d="M12 12 C4 12, 4 28, 14 28" fill="none" stroke="#1e1e1e" stroke-width="2.5"/>
+              <path d="M40 12 C48 12, 48 28, 38 28" fill="none" stroke="#1e1e1e" stroke-width="2.5"/>
+              <path d="M12 8 L40 8 L36 32 C35 38, 17 38, 16 32 Z" fill="#f2c14e" stroke="#1e1e1e" stroke-width="2.5"/>
+              <rect x="23" y="36" width="6" height="10" fill="#f2c14e" stroke="#1e1e1e" stroke-width="2.5"/>
+              <rect x="12" y="46" width="28" height="12" rx="2" fill="#3a3a3a" stroke="#1e1e1e" stroke-width="2.5"/>
+              <text x="26" y="55" text-anchor="middle" fill="#f7f3eb" font-size="7.5" font-weight="bold" font-family="Space Grotesk">JUARA</text>
+            </g>
+
+            <!-- Papan Rak Kayu -->
+            <rect x="8" y="80" width="304" height="14" rx="4" fill="#8b5e3c" stroke="#1e1e1e" stroke-width="2.5"/>
+            <line x1="20" y1="87" x2="120" y2="87" stroke="#6e4c36" stroke-width="2" stroke-linecap="round"/>
+            <line x1="160" y1="87" x2="290" y2="87" stroke="#6e4c36" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Clipboard: TUGAS HARI INI -->
+        <div class="relative pt-4">
+          <!-- Metal Clip -->
+          <div class="absolute top-0 left-1/2 -translate-x-1/2 z-10 w-28 h-8 bg-[#a6acb5] border-[2.5px] border-[#1e1e1e] rounded-lg shadow-[2px_2px_0px_#1e1e1e] flex items-center justify-center">
+            <div class="w-12 h-2.5 bg-[#e6e8ec] border-2 border-[#1e1e1e] rounded-full"></div>
+          </div>
+
+          <!-- Brown Board -->
+          <div class="retro-card bg-[#6e4c36] p-3 pt-6">
+            <!-- Cream Paper -->
+            <div class="bg-[#f7f3eb] border-2 border-[#1e1e1e] rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-[#e87a38] tracking-wide">TUGAS HARI INI</h2>
+                <span id="task-counter" class="text-xs font-mono-retro font-bold text-[#1e1e1e]">0/3 SELESAI</span>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="w-full h-2.5 bg-[#e6e8ec] border-2 border-[#1e1e1e] rounded-full overflow-hidden">
+                <div id="task-progress" class="h-full bg-[#4e5d42] transition-all duration-300" style="width: 0%"></div>
+              </div>
+
+              <!-- Task List -->
+              <ul id="task-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></ul>
+
+              <!-- Add Task Input -->
+              <div class="pt-1">
+                <input
+                  id="new-task-input"
+                  type="text"
+                  placeholder="+ tambah tugas, tekan Enter"
+                  class="retro-input w-full px-3 py-2 text-sm placeholder:text-gray-400"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Catatan Tempel (Sticky Notes) -->
+        <div class="space-y-3">
+          <div id="sticky-grid" class="grid grid-cols-2 gap-3"></div>
+          <button onclick="addStickyNote()" class="retro-pill retro-btn bg-[#f7f3eb] hover:bg-white px-4 py-1.5 text-xs font-bold tracking-wide">
+            + CATATAN TEMPEL
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ==========================================
+           KOLOM TENGAH (xl:col-span-4)
+      =========================================== -->
+      <section class="xl:col-span-4 space-y-5">
+
+        <!-- WIDGET MONITOR RETRO "TATAP MUKA" -->
+        <div class="retro-card bg-[#3b4238] p-3 text-[#f7f3eb]">
+          <!-- Monitor Header -->
+          <div class="flex items-center justify-between mb-2 px-1">
+            <div class="flex items-center gap-2">
+              <span id="widget-cam-dot" class="w-2.5 h-2.5 rounded-full bg-gray-400 border border-[#1e1e1e]"></span>
+              <span class="text-xs font-bold tracking-wider uppercase">MONITOR TATAP MUKA</span>
+            </div>
+            <button onclick="openMeetingModal()" class="text-[11px] font-bold bg-[#e87a38] text-[#1e1e1e] px-2.5 py-0.5 rounded-full border-[1.5px] border-[#1e1e1e] hover:brightness-110">
+              ⤢ RUANG RAPAT
+            </button>
+          </div>
+
+          <!-- Video Screen -->
+          <div class="relative aspect-video bg-[#1e1e1e] border-2 border-[#1e1e1e] rounded-xl overflow-hidden flex items-center justify-center">
+            <video id="widget-video" autoplay playsinline muted class="w-full h-full object-cover hidden mirror-video"></video>
+
+            <!-- Fallback / Camera Off View -->
+            <div id="widget-cam-placeholder" class="text-center p-4 space-y-2">
+              <div class="w-14 h-14 mx-auto rounded-full bg-[#4e5d42] border-2 border-[#f7f3eb] flex items-center justify-center text-2xl">
+                🧑‍💻
+              </div>
+              <p id="widget-cam-status" class="text-xs text-[#c9d8b6] font-mono-retro">Kamera Nonaktif · Klik 📹 untuk mulai</p>
+            </div>
+
+            <!-- Live Overlay Tag -->
+            <div id="widget-live-tag" class="hidden absolute top-2 left-2 bg-red-600 text-white text-[10px] font-mono-retro font-bold px-2 py-0.5 rounded border border-[#1e1e1e]">
+              ● LIVE
+            </div>
+            <div id="widget-mic-muted-tag" class="hidden absolute top-2 right-2 bg-[#1e1e1e]/80 text-[#e87a38] text-[10px] font-mono-retro px-2 py-0.5 rounded border border-[#e87a38]">
+              🔇 MIC MATI
+            </div>
+          </div>
+
+          <!-- Control Bar -->
+          <div class="grid grid-cols-5 gap-1.5 mt-2.5">
+            <button id="btn-cam-toggle" onclick="toggleCamera()" title="Nyalakan/Matikan Kamera" class="retro-btn bg-[#f7f3eb] text-[#1e1e1e] py-1.5 rounded-lg text-xs font-bold flex flex-col items-center justify-center">
+              <span>📹</span>
+              <span class="text-[10px] mt-0.5">Kamera</span>
+            </button>
+            <button id="btn-mic-toggle" onclick="toggleMic()" title="Mute/Unmute Mic" class="retro-btn bg-[#f7f3eb] text-[#1e1e1e] py-1.5 rounded-lg text-xs font-bold flex flex-col items-center justify-center">
+              <span>🎙️</span>
+              <span class="text-[10px] mt-0.5">Mic</span>
+            </button>
+            <button id="btn-screen-toggle" onclick="toggleScreenShare()" title="Bagikan Layar" class="retro-btn bg-[#f7f3eb] text-[#1e1e1e] py-1.5 rounded-lg text-xs font-bold flex flex-col items-center justify-center">
+              <span>🖥️</span>
+              <span class="text-[10px] mt-0.5">Layar</span>
+            </button>
+            <button id="btn-mirror-toggle" onclick="toggleMirror()" title="Cermin (Mirror)" class="retro-btn bg-[#f7f3eb] text-[#1e1e1e] py-1.5 rounded-lg text-xs font-bold flex flex-col items-center justify-center">
+              <span>🪞</span>
+              <span class="text-[10px] mt-0.5">Cermin</span>
+            </button>
+            <button onclick="openMeetingModal()" title="Perbesar Ruang Rapat" class="retro-btn bg-[#e87a38] text-[#1e1e1e] py-1.5 rounded-lg text-xs font-bold flex flex-col items-center justify-center">
+              <span>👥</span>
+              <span class="text-[10px] mt-0.5">Rapat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 FOTO POLAROID MIRING -->
+        <div id="polaroid-strip" class="grid grid-cols-3 gap-2.5 px-1 pt-1"></div>
+        <input type="file" id="polaroid-file-input" accept="image/*" class="hidden" />
+
+        <!-- KARTU: JADWAL HARI INI & TENGGAT -->
+        <div class="retro-card bg-[#f7f3eb] overflow-hidden">
+          <!-- Header Hijau Zaitun -->
+          <div class="bg-[#4e5d42] text-[#f7f3eb] px-4 py-3 border-b-[2.5px] border-[#1e1e1e] flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold tracking-wide">JADWAL HARI INI</h2>
+              <p id="schedule-subtitle" class="text-[11px] font-mono-retro text-[#c9d8b6] uppercase">SELASA, 1 DESEMBER</p>
+            </div>
+            <button onclick="openScheduleModal()" class="retro-pill retro-btn bg-[#f7f3eb] text-[#1e1e1e] px-3 py-1 text-[11px] font-bold">
+              ATUR JADWAL
+            </button>
+          </div>
+
+          <!-- Daftar Jadwal -->
+          <div id="schedule-list" class="p-3.5 space-y-2 max-h-64 overflow-y-auto"></div>
+
+          <!-- Tenggat & Pengingat -->
+          <div class="border-t-[2.5px] border-[#1e1e1e] bg-[#fffdf8] p-3.5 space-y-2.5">
+            <h3 class="text-xs font-bold tracking-wider uppercase text-[#1e1e1e]">TENGGAT &amp; PENGINGAT</h3>
+            <div id="deadline-list" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2 pt-1">
+              <input id="deadline-title" type="text" placeholder="judul tenggat" class="retro-input flex-1 min-w-[120px] px-2.5 py-1.5 text-xs" />
+              <input id="deadline-date" type="date" class="retro-input px-2 py-1.5 text-xs font-mono-retro" />
+              <button onclick="addDeadline()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-3 py-1.5 rounded-lg font-bold text-sm">
+                +
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ==========================================
+           KOLOM TENGAH-KANAN (xl:col-span-3)
+      =========================================== -->
+      <section class="xl:col-span-3 space-y-5">
+
+        <!-- KALENDER INTERAKTIF -->
+        <div class="retro-card bg-[#f7f3eb] overflow-hidden">
+          <!-- Header Oranye -->
+          <div class="bg-[#e87a38] px-3.5 py-3 border-b-[2.5px] border-[#1e1e1e] flex items-center justify-between">
+            <button onclick="changeMonth(-1)" class="retro-btn w-7 h-7 rounded-full bg-[#f7f3eb] flex items-center justify-center font-bold text-sm">&lt;</button>
+            <h2 id="cal-month-year" class="text-sm sm:text-base font-bold text-[#f7f3eb] tracking-wider uppercase drop-shadow-[1px_1px_0px_#1e1e1e]">
+              DESEMBER 2026
+            </h2>
+            <button onclick="changeMonth(1)" class="retro-btn w-7 h-7 rounded-full bg-[#f7f3eb] flex items-center justify-center font-bold text-sm">&gt;</button>
+          </div>
+
+          <!-- Grid Hari -->
+          <div class="p-3">
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold text-gray-500 mb-2">
+              <span>SEN</span><span>SEL</span><span>RAB</span><span>KAM</span><span>JUM</span><span>SAB</span><span class="text-[#e87a38]">MIN</span>
+            </div>
+            <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs font-mono-retro"></div>
+          </div>
+
+          <!-- Agenda Tanggal Terpilih -->
+          <div class="border-t-[2.5px] border-[#1e1e1e] p-3.5 space-y-2.5 bg-[#fffdf8]">
+            <h3 id="agenda-selected-title" class="text-xs font-bold tracking-wider uppercase">AGENDA · SELASA, 1 DES</h3>
+            <div id="agenda-list" class="space-y-1.5 max-h-28 overflow-y-auto"></div>
+            <div class="flex gap-1.5 pt-1">
+              <input id="agenda-time" type="text" value="12.30" placeholder="12.30" class="retro-input w-16 px-2 py-1.5 text-xs font-mono-retro text-center" />
+              <input id="agenda-text" type="text" placeholder="agenda baru" class="retro-input flex-1 px-2.5 py-1.5 text-xs" />
+              <button onclick="addAgenda()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-3 py-1.5 rounded-lg font-bold text-sm">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BARIS BAWAH: KUTIPAN & SERVIS MOTOR -->
+        <div class="grid grid-cols-2 gap-3.5">
+
+          <!-- KUTIPAN HARI INI -->
+          <div onclick="nextQuote()" title="Klik untuk ganti kutipan" class="retro-card bg-[#9aa985] p-3.5 flex flex-col justify-between cursor-pointer hover:brightness-105 transition min-h-[210px]">
+            <div class="text-[10px] font-bold tracking-wider uppercase text-[#1e1e1e]/80">KUTIPAN HARI INI</div>
+            <p id="quote-text" class="text-sm font-bold leading-snug text-[#1e1e1e] my-3">
+              "DISIPLIN HARI INI, KEBEBASAN ESOK HARI."
+            </p>
+            <div id="quote-author" class="text-[11px] font-medium text-[#1e1e1e]/80">— Catatan meja</div>
+          </div>
+
+          <!-- SERVIS MOTOR -->
+          <div class="retro-card bg-[#b7c9d9] p-3 flex flex-col justify-between min-h-[210px]">
+            <div>
+              <div class="text-xs font-bold tracking-wide uppercase">SERVIS MOTOR</div>
+              <div id="motor-name" class="text-[11px] text-[#1e1e1e]/75 font-medium mb-1.5">Yamaha NMAX</div>
+
+              <!-- Odometer Digital -->
+              <div class="bg-[#1e1e1e] text-[#f7f3eb] font-mono-retro text-right px-2.5 py-1 rounded-lg border-2 border-[#1e1e1e] text-xs font-bold mb-1.5">
+                <span id="motor-odo">0</span> km
+              </div>
+
+              <!-- Badge Status -->
+              <div id="motor-status-badge" class="inline-block text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#1e1e1e] bg-[#c9d8b6] text-[#1e1e1e] mb-2">
+                SEMUA AMAN
+              </div>
+
+              <!-- Daftar Item Servis -->
+              <div id="motor-items" class="space-y-1 text-[10px] leading-tight"></div>
+            </div>
+
+            <button onclick="openMotorModal()" class="text-[11px] font-bold underline text-right mt-2 hover:text-[#e87a38]">
+              atur &amp; centang →
+            </button>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ==========================================
+           KOLOM KANAN (xl:col-span-2)
+      =========================================== -->
+      <section class="xl:col-span-2 space-y-5">
+
+        <!-- FOKUS FM (Radio Pomodoro Retro) -->
+        <div class="relative pt-4">
+          <!-- Antena -->
+          <div class="absolute top-0 right-6 w-1 h-6 bg-[#1e1e1e] rotate-[22deg] origin-bottom">
+            <div class="w-3 h-3 rounded-full bg-[#e87a38] border-2 border-[#1e1e1e] -ml-1 -mt-2"></div>
+          </div>
+
+          <div class="retro-card bg-[#4e5d42] p-3.5 text-[#f7f3eb] space-y-3">
+            <!-- Top Row: Title & Speaker Grille -->
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold tracking-widest">FOKUS FM</span>
+              <div class="grid grid-cols-5 gap-0.5">
+                <span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span>
+                <span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span><span class="w-1 h-1 rounded-full bg-[#1e1e1e]"></span>
+              </div>
+            </div>
+
+            <!-- LCD Screen -->
+            <div class="bg-[#c9d8b6] text-[#1e1e1e] border-2 border-[#1e1e1e] rounded-xl p-2.5 text-center shadow-inner">
+              <div class="flex items-center justify-between text-[10px] font-mono-retro font-bold mb-1">
+                <span id="pomo-mode-label">FOKUS</span>
+                <span id="pomo-session-label">SESI 1/4</span>
+              </div>
+              <div id="pomo-timer" class="font-mono-retro text-3xl font-extrabold tracking-wider">25:00</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center justify-center gap-2.5">
+              <button onclick="resetPomodoro()" title="Reset" class="retro-btn w-8 h-8 rounded-full bg-[#f7f3eb] text-[#1e1e1e] flex items-center justify-center text-xs font-bold">↺</button>
+              <button id="pomo-play-btn" onclick="togglePomodoro()" title="Mulai/Jeda" class="retro-btn w-12 h-12 rounded-full bg-[#e87a38] text-[#1e1e1e] flex items-center justify-center text-lg font-bold">▶</button>
+              <button onclick="skipPomodoro()" title="Lewati Sesi" class="retro-btn w-8 h-8 rounded-full bg-[#f7f3eb] text-[#1e1e1e] flex items-center justify-center text-xs font-bold">⏭</button>
+            </div>
+
+            <!-- Ambient Sound Toggle -->
+            <button id="ambient-btn" onclick="toggleAmbientSound()" class="w-full retro-btn bg-[#3b4732] text-[#c9d8b6] py-1 rounded-lg text-[10px] font-mono-retro font-bold flex items-center justify-center gap-1.5">
+              <span>🌧️</span>
+              <span id="ambient-label">SUARA HUJAN: MATI</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- JURNAL (Buku Kulit Cokelat) -->
+        <div onclick="openJournalModal()" class="retro-card bg-[#6e4c36] p-3 cursor-pointer hover:brightness-105 transition relative">
+          <div class="border-2 border-dashed border-[#a68368] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="bg-[#f7f3eb] border-2 border-[#1e1e1e] rounded-lg px-3 py-2 flex-1">
+              <div class="text-sm font-bold tracking-wider">JURNAL</div>
+              <div id="journal-card-date" class="text-[10px] text-gray-600 font-mono-retro">Selasa, 1 Des</div>
+            </div>
+            <div class="text-xl" title="Tulis Jurnal">✏️</div>
+          </div>
+          <div class="text-center text-[10px] font-mono-retro text-[#e8d5c4] mt-2 tracking-widest">
+            KLIK UNTUK MENULIS
+          </div>
+        </div>
+
+        <!-- JENDELA "MALAM BERBINTANG" + KUCING TIDUR -->
+        <div class="retro-card bg-[#f7f3eb] p-3 text-center relative overflow-hidden">
+          <!-- Floating Hearts Container -->
+          <div id="cat-hearts" class="pointer-events-none absolute inset-0 z-20"></div>
+
+          <svg viewBox="0 0 180 210" class="w-full h-auto mx-auto">
+            <!-- Arched Window Frame (Clickable to change sky) -->
+            <g onclick="cycleWindowSky()" class="cursor-pointer">
+              <path id="window-sky-bg" d="M20 180 L20 85 A70 70 0 0 1 160 85 L160 180 Z" fill="#1b263b" stroke="#1e1e1e" stroke-width="3"/>
+              <!-- Stars / Sun -->
+              <g id="sky-night-elements">
+                <circle cx="90" cy="48" r="13" fill="#f7e3af"/>
+                <circle cx="96" cy="44" r="11" fill="#1b263b"/>
+                <circle cx="48" cy="65" r="2" fill="#f7e3af"/>
+                <circle cx="132" cy="58" r="2.2" fill="#f7e3af"/>
+                <circle cx="62" cy="95" r="1.5" fill="#f7e3af"/>
+                <circle cx="122" cy="100" r="1.8" fill="#f7e3af"/>
+                <circle cx="140" cy="82" r="1.4" fill="#f7e3af"/>
+              </g>
+              <g id="sky-day-elements" class="hidden">
+                <circle cx="90" cy="52" r="16" fill="#f2c14e" stroke="#1e1e1e" stroke-width="2"/>
+                <path d="M40 85 Q50 75 60 85 Q70 78 78 88 L36 88 Z" fill="#ffffff" opacity="0.9"/>
+                <path d="M110 72 Q120 62 132 72 Q142 66 148 76 L106 76 Z" fill="#ffffff" opacity="0.9"/>
+              </g>
+              <!-- Window Mullions -->
+              <line x1="90" y1="15" x2="90" y2="180" stroke="#1e1e1e" stroke-width="3"/>
+              <line x1="20" y1="110" x2="160" y2="110" stroke="#1e1e1e" stroke-width="3"/>
+            </g>
+
+            <!-- Window Sill -->
+            <rect x="12" y="176" width="156" height="10" rx="3" fill="#8b5e3c" stroke="#1e1e1e" stroke-width="2.5"/>
+
+            <!-- Sleeping Orange Cat (Clickable to pet) -->
+            <g onclick="petCat()" class="cursor-pointer">
+              <!-- Cushion -->
+              <ellipse cx="90" cy="172" rx="38" ry="11" fill="#e87a38" stroke="#1e1e1e" stroke-width="2.5"/>
+              <!-- Cat Body -->
+              <ellipse cx="86" cy="165" rx="26" ry="13" fill="#f4b375" stroke="#1e1e1e" stroke-width="2.5"/>
+              <!-- Cat Head -->
+              <circle cx="106" cy="161" r="13" fill="#f4b375" stroke="#1e1e1e" stroke-width="2.5"/>
+              <!-- Ears -->
+              <path d="M96 152 L98 142 L105 149 Z" fill="#f4b375" stroke="#1e1e1e" stroke-width="2"/>
+              <path d="M110 149 L117 142 L117 153 Z" fill="#f4b375" stroke="#1e1e1e" stroke-width="2"/>
+              <!-- Closed Eyes -->
+              <path d="M100 161 Q103 164 106 161" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round"/>
+              <path d="M109 161 Q112 164 115 161" fill="none" stroke="#1e1e1e" stroke-width="2" stroke-linecap="round"/>
+              <!-- Tail -->
+              <path d="M60 166 C52 162, 54 152, 64 154" fill="none" stroke="#1e1e1e" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div id="window-caption" class="text-xs font-bold tracking-widest uppercase mt-1">MALAM BERBINTANG</div>
+          <div class="text-[10px] text-gray-500">Klik jendela / elus kucing</div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: RUANG TATAP MUKA (LAYAR PENUH)
+  ========================================================== -->
+  <div id="meeting-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs hidden items-center justify-center p-3 sm:p-5">
+    <div class="retro-card bg-[#f7f3eb] w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-[#4e5d42] text-[#f7f3eb] px-4 py-3 border-b-[2.5px] border-[#1e1e1e] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="text-base font-bold tracking-wide">📹 RUANG TATAP MUKA</span>
+          <span id="room-code-badge" class="font-mono-retro text-xs bg-[#1e1e1e] text-[#e87a38] px-2.5 py-0.5 rounded-full border border-[#f7f3eb]">
+            KODE: MEJA-4821
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="generateRoomCode()" class="retro-btn bg-[#f7f3eb] text-[#1e1e1e] px-2.5 py-1 rounded-lg text-xs font-bold">
+            🔄 Buat Kode Baru
+          </button>
+          <button onclick="copyInviteLink()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-2.5 py-1 rounded-lg text-xs font-bold">
+            🔗 Salin Link Undangan
+          </button>
+          <button onclick="closeMeetingModal()" class="retro-btn bg-red-500 text-white px-3 py-1 rounded-lg text-xs font-bold">
+            ✕ Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body: Video Grid + Chat -->
+      <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <!-- Video Area (8 cols) -->
+        <div class="lg:col-span-8 p-4 bg-[#e6e8ec] flex flex-col justify-between gap-3 relative overflow-y-auto">
+          <!-- Floating Reactions Overlay -->
+          <div id="meeting-reactions-layer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+
+          <!-- 2-Participant Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+            <!-- Participant 1: YOU -->
+            <div class="retro-card bg-[#1e1e1e] aspect-video relative overflow-hidden flex items-center justify-center">
+              <video id="modal-local-video" autoplay playsinline muted class="w-full h-full object-cover hidden mirror-video"></video>
+              <div id="modal-local-placeholder" class="text-center text-[#f7f3eb] p-4">
+                <div class="text-4xl mb-2">🧑‍💻</div>
+                <div class="text-xs font-mono-retro text-[#c9d8b6]">Kamera Anda Nonaktif</div>
+              </div>
+              <div class="absolute bottom-2 left-2 bg-[#1e1e1e]/85 text-[#f7f3eb] text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#f7f3eb]">
+                Anda (Host)
+              </div>
+            </div>
+
+            <!-- Participant 2: PEER / TEMAN FOKUS -->
+            <div class="retro-card bg-[#2b3328] aspect-video relative overflow-hidden flex items-center justify-center">
+              <!-- Virtual Focus Buddy Visual -->
+              <div id="peer-virtual-view" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-[#2f3e2e] to-[#1e261d] text-[#f7f3eb] p-4 text-center">
+                <div class="text-5xl mb-2 animate-bounce">🎧</div>
+                <div class="text-sm font-bold text-[#c9d8b6]">Teman Fokus Virtual</div>
+                <div class="text-[11px] font-mono-retro text-[#e87a38] mt-1">Sedang fokus bekerja bersama...</div>
+              </div>
+
+              <!-- Waiting Peer View -->
+              <div id="peer-waiting-view" class="text-center text-[#f7f3eb] p-4 space-y-2">
+                <div class="text-3xl">👋</div>
+                <div id="peer-status-text" class="text-xs font-mono-retro text-[#c9d8b6]">Menunggu teman bergabung...</div>
+                <button onclick="toggleVirtualBuddy()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-3 py-1 rounded-lg text-[11px] font-bold">
+                  ✨ Aktifkan Teman Fokus Virtual
+                </button>
+              </div>
+
+              <div id="peer-name-tag" class="absolute bottom-2 left-2 bg-[#1e1e1e]/85 text-[#f7f3eb] text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#f7f3eb]">
+                Lawan Bicara
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Meeting Controls + Emoji Reactions -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-[#f7f3eb] border-2 border-[#1e1e1e] rounded-xl p-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleCamera()" class="retro-btn bg-white px-3 py-1.5 rounded-lg text-xs font-bold">📹 Kamera</button>
+              <button onclick="toggleMic()" class="retro-btn bg-white px-3 py-1.5 rounded-lg text-xs font-bold">🎙️ Mic</button>
+              <button onclick="toggleScreenShare()" class="retro-btn bg-white px-3 py-1.5 rounded-lg text-xs font-bold">🖥️ Layar</button>
+              <button onclick="toggleVirtualBuddy()" class="retro-btn bg-[#c9d8b6] px-3 py-1.5 rounded-lg text-xs font-bold">🤖 Teman Fokus</button>
+            </div>
+            <!-- Emoji Reactions -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="sendReaction('👍')" class="retro-btn bg-white w-8 h-8 rounded-full text-sm">👍</button>
+              <button onclick="sendReaction('❤️')" class="retro-btn bg-white w-8 h-8 rounded-full text-sm">❤️</button>
+              <button onclick="sendReaction('☕')" class="retro-btn bg-white w-8 h-8 rounded-full text-sm">☕</button>
+              <button onclick="sendReaction('🔥')" class="retro-btn bg-white w-8 h-8 rounded-full text-sm">🔥</button>
+              <button onclick="sendReaction('👏')" class="retro-btn bg-white w-8 h-8 rounded-full text-sm">👏</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Side Chat Panel (4 cols) -->
+        <div class="lg:col-span-4 border-t-[2.5px] lg:border-t-0 lg:border-l-[2.5px] border-[#1e1e1e] bg-[#f7f3eb] flex flex-col h-64 lg:h-auto">
+          <div class="px-3.5 py-2.5 border-b-2 border-[#1e1e1e] font-bold text-xs uppercase tracking-wider bg-[#fffdf8]">
+            💬 Chat Ruang Tatap Muka
+          </div>
+          <div id="meeting-chat-list" class="flex-1 p-3 space-y-2 overflow-y-auto text-xs">
+            <div class="bg-[#e6e8ec] border border-[#1e1e1e] rounded-lg p-2 text-gray-700">
+              Selamat datang! Buka tab baru dengan halaman ini untuk mencoba chat &amp; reaksi 2 arah secara langsung.
+            </div>
+          </div>
+          <div class="p-2.5 border-t-2 border-[#1e1e1e] flex gap-2 bg-[#fffdf8]">
+            <input id="meeting-chat-input" type="text" placeholder="Ketik pesan..." class="retro-input flex-1 px-2.5 py-1.5 text-xs" />
+            <button onclick="sendChatMessage()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-3 py-1.5 rounded-lg text-xs font-bold">Kirim</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: ATUR JADWAL
+  ========================================================== -->
+  <div id="schedule-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="retro-card bg-[#f7f3eb] w-full max-w-md overflow-hidden">
+      <div class="bg-[#4e5d42] text-[#f7f3eb] px-4 py-3 border-b-2 border-[#1e1e1e] flex justify-between items-center">
+        <span class="font-bold text-sm">ATUR JADWAL HARI INI</span>
+        <button onclick="closeModal('schedule-modal')" class="font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="modal-schedule-list" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        <div class="flex gap-2 pt-2 border-t-2 border-[#1e1e1e]">
+          <input id="new-sched-time" type="text" placeholder="09:00-10:00" class="retro-input w-28 px-2 py-1.5 text-xs font-mono-retro" />
+          <input id="new-sched-title" type="text" placeholder="Nama kegiatan" class="retro-input flex-1 px-2 py-1.5 text-xs" />
+          <button onclick="addScheduleItem()" class="retro-btn bg-[#e87a38] px-3 py-1.5 rounded-lg text-xs font-bold">+</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: SERVIS MOTOR
+  ========================================================== -->
+  <div id="motor-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="retro-card bg-[#f7f3eb] w-full max-w-md overflow-hidden">
+      <div class="bg-[#b7c9d9] px-4 py-3 border-b-2 border-[#1e1e1e] flex justify-between items-center">
+        <span class="font-bold text-sm">🔧 ATUR SERVIS MOTOR</span>
+        <button onclick="closeModal('motor-modal')" class="font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] font-bold block mb-1">Nama Kendaraan</label>
+            <input id="input-motor-name" type="text" class="retro-input w-full px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="text-[11px] font-bold block mb-1">Odometer Saat Ini (km)</label>
+            <input id="input-motor-odo" type="number" class="retro-input w-full px-2.5 py-1.5 text-xs font-mono-retro" />
+          </div>
+        </div>
+        <div class="text-xs font-bold pt-2 border-t border-gray-300">Centang jika baru saja diservis (reset interval):</div>
+        <div id="modal-motor-items" class="space-y-2"></div>
+        <button onclick="saveMotorData()" class="retro-btn w-full bg-[#4e5d42] text-[#f7f3eb] py-2 rounded-lg text-xs font-bold">
+          SIMPAN PERUBAHAN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: JURNAL HARIAN
+  ========================================================== -->
+  <div id="journal-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="retro-card bg-[#f7f3eb] w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="bg-[#6e4c36] text-[#f7f3eb] px-4 py-3 border-b-2 border-[#1e1e1e] flex justify-between items-center">
+        <span class="font-bold text-sm">📓 JURNAL HARIAN</span>
+        <button onclick="closeModal('journal-modal')" class="font-bold text-sm">✕</button>
+      </div>
+      <div class="p-4 flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Editor -->
+        <div class="md:col-span-2 space-y-2.5">
+          <div id="journal-editor-date" class="text-xs font-mono-retro font-bold text-[#6e4c36]"></div>
+          <textarea id="journal-textarea" rows="8" placeholder="Tulis pikiran, syukur, atau refleksi hari ini..." class="retro-input w-full p-3 text-sm leading-relaxed"></textarea>
+          <button onclick="saveJournalEntry()" class="retro-btn bg-[#e87a38] text-[#1e1e1e] px-4 py-2 rounded-lg text-xs font-bold">
+            💾 Simpan Jurnal Hari Ini
+          </button>
+        </div>
+        <!-- Archive -->
+        <div class="border-t md:border-t-0 md:border-l border-gray-300 pt-3 md:pt-0 md:pl-3 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider">Arsip Jurnal</div>
+          <div id="journal-archive-list" class="space-y-2 max-h-64 overflow-y-auto text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: EDIT POLAROID CAPTION
+  ========================================================== -->
+  <div id="polaroid-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="retro-card bg-[#f7f3eb] w-full max-w-xs p-4 space-y-3">
+      <div class="font-bold text-sm">📷 Edit Foto Polaroid</div>
+      <input id="polaroid-caption-input" type="text" class="retro-input w-full px-3 py-1.5 text-sm font-hand" placeholder="Keterangan foto..." />
+      <div class="flex gap-2">
+        <button onclick="triggerPolaroidUpload()" class="retro-btn flex-1 bg-[#b7c9d9] py-1.5 rounded-lg text-xs font-bold">Ganti Foto</button>
+        <button onclick="savePolaroidCaption()" class="retro-btn flex-1 bg-[#e87a38] py-1.5 rounded-lg text-xs font-bold">Simpan</button>
+      </div>
+      <button onclick="closeModal('polaroid-modal')" class="w-full text-xs text-gray-500 underline">Batal</button>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. STATE & LOCALSTORAGE PERSISTENCE
+    ============================================================ */
+    const STORAGE_KEY = 'mejaKerjaRetroV1';
+
+    const DEFAULT_STATE = {
+      tasks: [
+        { id: 1, text: 'Cek jadwal & tenggat hari ini', done: false },
+        { id: 2, text: 'Satu sesi Fokus FM tanpa gangguan', done: false },
+        { id: 3, text: 'Tulis jurnal sebelum tidur', done: false }
+      ],
+      stickies: [
+        { id: 1, text: 'MINUM AIR PUTIH!', color: '#f3e5ab' },
+        { id: 2, text: 'SOLAT KAU', color: '#f7b277' }
+      ],
+      polaroids: [
+        { id: 0, caption: 'LIBURAN KE PANTAI', rotate: -4, img: 'https://placehold.co/240x240/b7c9d9/1e1e1e?text=Pantai' },
+        { id: 1, caption: 'SENJA DI DERMAGA', rotate: 2, img: 'https://placehold.co/240x240/e87a38/f7f3eb?text=Senja' },
+        { id: 2, caption: 'NAIK KE BUKIT', rotate: -2, img: 'https://placehold.co/240x240/9aa985/1e1e1e?text=Bukit' }
+      ],
+      schedule: [
+        { id: 1, time: '07:00-07:15', title: 'Mandi' },
+        { id: 2, time: '07:15-07:30', title: 'Persiapan ngantor' },
+        { id: 3, time: '07:30-07:50', title: 'SAMPE KANTOR' },
+        { id: 4, time: '08:00-08:10', title: 'Apel Pagi' },
+        { id: 5, time: '08:10-17:30', title: 'Works' },
+        { id: 6, time: '18:00-00:00', title: 'Rebahan' }
+      ],
+      deadlines: [],
+      agendas: {}, // { 'YYYY-MM-DD': [{ id, time, text }] }
+      motor: {
+        name: 'Yamaha NMAX',
+        odo: 0,
+        items: [
+          { name: 'Ganti oli mesin', interval: 4000, lastOdo: 0 },
+          { name: 'Servis berkala', interval: 4000, lastOdo: 0 },
+          { name: 'Filter CVT', interval: 4000, lastOdo: 0 }
+        ]
+      },
+      journals: {}, // { 'YYYY-MM-DD': 'text' }
+      quoteIndex: 0
+    };
+
+    const QUOTES = [
+      { text: '"DISIPLIN HARI INI, KEBEBASAN ESOK HARI."', author: '— Catatan meja' },
+      { text: '"LANGKAH KECIL YANG KONSISTEN MENGALAHKAN NIAT BESAR YANG TERTUNDA."', author: '— Fokus Harian' },
+      { text: '"ISTIRAHAT ADALAH BAGIAN DARI PROSES, BUKAN BERHENTI."', author: '— Meja Kerja' },
+      { text: '"SELESAIKAN SATU HAL PENTING SEBELUM MEMBUKA BANYAK TAB."', author: '— Fokus FM' },
+      { text: '"TERIMA KASIH SUDAH BERTAHAN DAN BERUSAHA HARI INI."', author: '— Jurnal Malam' }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('Penyimpanan penuh, beberapa perubahan mungkin tidak tersimpan.');
+      }
+    }
+
+    /* ============================================================
+       2. TOAST NOTIFICATION & HELPERS
+    ============================================================ */
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'retro-pill bg-[#1e1e1e] text-[#f7f3eb] px-4 py-2 text-xs font-bold pointer-events-auto transition-all';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    const HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const BULAN_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+    function getDateKey(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    /* ============================================================
+       3. REAL-TIME CLOCK, DATE & GREETING
+    ============================================================ */
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const hh = String(h).padStart(2, '0');
+
+      document.getElementById('header-clock').textContent = `${hh}:${m}:${s}`;
+      document.getElementById('header-date').textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('schedule-subtitle').textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]}`;
+      document.getElementById('journal-card-date').textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN_SHORT[now.getMonth()]}`;
+
+      let greet = 'SELAMAT MALAM';
+      if (h >= 4 && h < 11) greet = 'SELAMAT PAGI';
+      else if (h >= 11 && h < 15) greet = 'SELAMAT SIANG';
+      else if (h >= 15 && h < 18) greet = 'SELAMAT SORE';
+      document.getElementById('header-greeting').textContent = greet;
+    }
+
+    /* ============================================================
+       4. PLANT WATERING ANIMATION
+    ============================================================ */
+    function waterPlant() {
+      const container = document.getElementById('water-drops');
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const drop = document.createElement('span');
+        drop.textContent = '💧';
+        drop.className = 'text-xs animate-drop';
+        drop.style.animationDelay = `${i * 0.12}s`;
+        container.appendChild(drop);
+      }
+      const badge = document.getElementById('plant-status-text');
+      badge.textContent = 'segar banget!';
+      setTimeout(() => { badge.textContent = 'segar'; }, 2000);
+    }
+
+    /* ============================================================
+       5. TASKS (TUGAS HARI INI)
+    ============================================================ */
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      list.innerHTML = '';
+      const doneCount = state.tasks.filter(t => t.done).length;
+      const total = state.tasks.length;
+      document.getElementById('task-counter').textContent = `${doneCount}/${total} SELESAI`;
+      document.getElementById('task-progress').style.width = total ? `${(doneCount / total) * 100}%` : '0%';
+
+      if (total === 0) {
+        list.innerHTML = '<li class="text-xs text-gray-400 italic text-center py-2">Belum ada tugas hari ini.</li>';
+        return;
+      }
+
+      state.tasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'group flex items-start gap-2.5 text-sm';
+        li.innerHTML = `
+          <button onclick="toggleTask(${task.id})" class="mt-0.5 w-5 h-5 shrink-0 rounded border-2 border-[#1e1e1e] flex items-center justify-center ${task.done ? 'bg-[#4e5d42] text-white' : 'bg-white'}">
+            ${task.done ? '✓' : ''}
+          </button>
+          <span onclick="toggleTask(${task.id})" class="flex-1 cursor-pointer leading-snug ${task.done ? 'line-through text-gray-400' : 'text-[#1e1e1e]'}">${escapeHtml(task.text)}</span>
+          <button onclick="deleteTask(${task.id})" class="opacity-0 group-hover:opacity-100 text-xs text-red-500 font-bold px-1 transition">✕</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function toggleTask(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (t) t.done = !t.done;
+      saveState();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      state.tasks = state.tasks.filter(x => x.id !== id);
+      saveState();
+      renderTasks();
+    }
+
+    document.getElementById('new-task-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        state.tasks.push({ id: Date.now(), text: e.target.value.trim(), done: false });
+        e.target.value = '';
+        saveState();
+        renderTasks();
+      }
+    });
+
+    /* ============================================================
+       6. STICKY NOTES (CATATAN TEMPEL)
+    ============================================================ */
+    const STICKY_COLORS = ['#f3e5ab', '#f7b277', '#c9d8b6', '#b7c9d9', '#f2c6c2'];
+
+    function renderStickies() {
+      const grid = document.getElementById('sticky-grid');
+      grid.innerHTML = '';
+      state.stickies.forEach(note => {
+        const div = document.createElement('div');
+        div.className = 'retro-card p-3 min-h-[110px] flex flex-col justify-between relative group';
+        div.style.backgroundColor = note.color;
+        div.innerHTML = `
+          <button onclick="deleteSticky(${note.id})" class="opacity-0 group-hover:opacity-100 absolute top-1.5 right-2 text-xs font-bold text-[#1e1e1e]/70 hover:text-red-600">✕</button>
+          <div contenteditable="true" onblur="updateSticky(${note.id}, this.innerText)" class="font-hand text-lg leading-tight outline-none uppercase font-bold text-[#1e1e1e] pr-3">${escapeHtml(note.text)}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function addStickyNote() {
+      const color = STICKY_COLORS[state.stickies.length % STICKY_COLORS.length];
+      state.stickies.push({ id: Date.now(), text: 'CATATAN BARU...', color });
+      saveState();
+      renderStickies();
+    }
+
+    function updateSticky(id, text) {
+      const n = state.stickies.find(x => x.id === id);
+      if (n) n.text = text.trim() || 'CATATAN';
+      saveState();
+    }
+
+    function deleteSticky(id) {
+      state.stickies = state.stickies.filter(x => x.id !== id);
+      saveState();
+      renderStickies();
+    }
+
+    /* ============================================================
+       7. POLAROID GALLERY
+    ============================================================ */
+    let activePolaroidId = null;
+
+    function renderPolaroids() {
+      const strip = document.getElementById('polaroid-strip');
+      strip.innerHTML = '';
+      state.polaroids.forEach(p => {
+        const card = document.createElement('div');
+        card.onclick = () => openPolaroidEditor(p.id);
+        card.className = 'polaroid-card bg-white p-1.5 pb-2.5 cursor-pointer relative';
+        card.style.transform = `rotate(${p.rotate}deg)`;
+        card.innerHTML = `
+          <div class="w-3 h-3 rounded-full bg-[#e87a38] border-2 border-[#1e1e1e] absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-xs"></div>
+          <img src="${p.img}" onerror="this.src='https://placehold.co/240x240/e6e8ec/1e1e1e?text=Foto'" alt="${escapeHtml(p.caption)}" class="w-full aspect-square object-cover border border-[#1e1e1e] bg-gray-100" />
+          <div class="font-hand text-xs font-bold text-center mt-1.5 leading-none truncate uppercase">${escapeHtml(p.caption)}</div>
+        `;
+        strip.appendChild(card);
+      });
+    }
+
+    function openPolaroidEditor(id) {
+      activePolaroidId = id;
+      const p = state.polaroids.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('polaroid-caption-input').value = p.caption;
+      openModal('polaroid-modal');
+    }
+
+    function savePolaroidCaption() {
+      const p = state.polaroids.find(x => x.id === activePolaroidId);
+      if (p) {
+        p.caption = document.getElementById('polaroid-caption-input').value.trim() || 'KENANGAN';
+        saveState();
+        renderPolaroids();
+      }
+      closeModal('polaroid-modal');
+    }
+
+    function triggerPolaroidUpload() {
+      document.getElementById('polaroid-file-input').click();
+    }
+
+    document.getElementById('polaroid-file-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const p = state.polaroids.find(x => x.id === activePolaroidId);
+        if (p) {
+          p.img = ev.target.result;
+          saveState();
+          renderPolaroids();
+          showToast('Foto Polaroid diperbarui!');
+        }
+        closeModal('polaroid-modal');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    /* ============================================================
+       8. SCHEDULE & DEADLINES
+    ============================================================ */
+    function isTimeInRange(rangeStr) {
+      const match = rangeStr.match(/(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})/);
+      if (!match) return false;
+      const now = new Date();
+      const cur = now.getHours() * 60 + now.getMinutes();
+      const start = parseInt(match[1]) * 60 + parseInt(match[2]);
+      let end = parseInt(match[3]) * 60 + parseInt(match[4]);
+      if (end === 0) end = 24 * 60;
+      return cur >= start && cur < end;
+    }
+
+    function renderSchedule() {
+      const list = document.getElementById('schedule-list');
+      list.innerHTML = '';
+      state.schedule.forEach(item => {
+        const active = isTimeInRange(item.time);
+        const row = document.createElement('div');
+        row.className = `flex items-center gap-3 px-3 py-2 rounded-lg text-xs border-2 transition ${
+          active
+            ? 'bg-[#c9d8b6] border-[#1e1e1e] font-bold shadow-[2px_2px_0px_#1e1e1e]'
+            : 'bg-[#ede8df] border-transparent text-gray-600'
+        }`;
+        row.innerHTML = `
+          <span class="font-mono-retro shrink-0 ${active ? 'text-[#1e1e1e]' : 'text-gray-500'}">${escapeHtml(item.time)}</span>
+          <span class="truncate">${escapeHtml(item.title)}</span>
+          ${active ? '<span class="ml-auto text-[10px] bg-[#4e5d42] text-white px-1.5 py-0.5 rounded">SEKARANG</span>' : ''}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function openScheduleModal() {
+      renderScheduleModalList();
+      openModal('schedule-modal');
+    }
+
+    function renderScheduleModalList() {
+      const list = document.getElementById('modal-schedule-list');
+      list.innerHTML = '';
+      state.schedule.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-2 bg-white border border-[#1e1e1e] rounded-lg px-2.5 py-1.5 text-xs';
+        div.innerHTML = `
+          <span><strong class="font-mono-retro">${escapeHtml(item.time)}</strong> · ${escapeHtml(item.title)}</span>
+          <button onclick="deleteScheduleItem(${item.id})" class="text-red-500 font-bold">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addScheduleItem() {
+      const time = document.getElementById('new-sched-time').value.trim();
+      const title = document.getElementById('new-sched-title').value.trim();
+      if (!time || !title) return;
+      state.schedule.push({ id: Date.now(), time, title });
+      document.getElementById('new-sched-time').value = '';
+      document.getElementById('new-sched-title').value = '';
+      saveState();
+      renderSchedule();
+      renderScheduleModalList();
+    }
+
+    function deleteScheduleItem(id) {
+      state.schedule = state.schedule.filter(x => x.id !== id);
+      saveState();
+      renderSchedule();
+      renderScheduleModalList();
+    }
+
+    function renderDeadlines() {
+      const list = document.getElementById('deadline-list');
+      list.innerHTML = '';
+      if (state.deadlines.length === 0) {
+        list.innerHTML = '<div class="text-xs italic text-gray-400">Belum ada tenggat. Tambahkan judul dan tanggal di bawah.</div>';
+        return;
+      }
+      state.deadlines.forEach(d => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-[#f7f3eb] border border-[#1e1e1e] rounded-lg px-2.5 py-1.5 text-xs';
+        row.innerHTML = `
+          <span class="font-medium truncate">${escapeHtml(d.title)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono-retro text-[11px] bg-[#e87a38]/20 px-1.5 py-0.5 rounded">${escapeHtml(d.date)}</span>
+            <button onclick="deleteDeadline(${d.id})" class="text-red-500 font-bold">✕</button>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addDeadline() {
+      const title = document.getElementById('deadline-title').value.trim();
+      const date = document.getElementById('deadline-date').value;
+      if (!title) return showToast('Isi judul tenggat terlebih dahulu.');
+      state.deadlines.push({ id: Date.now(), title, date: date || getDateKey() });
+      document.getElementById('deadline-title').value = '';
+      saveState();
+      renderDeadlines();
+    }
+
+    function deleteDeadline(id) {
+      state.deadlines = state.deadlines.filter(x => x.id !== id);
+      saveState();
+      renderDeadlines();
+    }
+
+    /* ============================================================
+       9. INTERACTIVE CALENDAR & AGENDA
+    ============================================================ */
+    let calDate = new Date();
+    let selectedDateKey = getDateKey(new Date());
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      document.getElementById('cal-month-year').textContent = `${BULAN[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      // Monday = 0 ... Sunday = 6
+      let startOffset = firstDay.getDay() - 1;
+      if (startOffset < 0) startOffset = 6;
+
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('cal-days-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += '<div></div>';
+      }
+
+      const todayKey = getDateKey(new Date());
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isSelected = key === selectedDateKey;
+        const isToday = key === todayKey;
+        const hasAgenda = state.agendas[key] && state.agendas[key].length > 0;
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectCalendarDate(key);
+        btn.className = `relative h-8 rounded-full flex items-center justify-center font-bold transition ${
+          isSelected
+            ? 'bg-[#1e1e1e] text-[#e87a38]'
+            : isToday
+              ? 'bg-[#e87a38]/25 text-[#1e1e1e] border border-[#1e1e1e]'
+              : 'hover:bg-[#e6e8ec] text-[#1e1e1e]'
+        }`;
+        btn.innerHTML = `
+          <span>${d}</span>
+          ${hasAgenda ? '<span class="w-1.5 h-1.5 rounded-full bg-[#e87a38] absolute bottom-0.5"></span>' : ''}
+        `;
+        grid.appendChild(btn);
+      }
+
+      renderAgendaList();
+    }
+
+    function changeMonth(delta) {
+      calDate.setMonth(calDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function selectCalendarDate(key) {
+      selectedDateKey = key;
+      renderCalendar();
+    }
+
+    function renderAgendaList() {
+      const [y, m, d] = selectedDateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('agenda-selected-title').textContent = `AGENDA · ${HARI[dt.getDay()].toUpperCase()}, ${d} ${BULAN_SHORT[m - 1].toUpperCase()}`;
+
+      const list = document.getElementById('agenda-list');
+      const items = state.agendas[selectedDateKey] || [];
+      list.innerHTML = '';
+      if (items.length === 0) {
+        list.innerHTML = '<div class="text-xs italic text-gray-400">Tidak ada agenda di tanggal ini.</div>';
+        return;
+      }
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between bg-[#f7f3eb] border border-[#1e1e1e] rounded-lg px-2.5 py-1 text-xs';
+        div.innerHTML = `
+          <span><strong class="font-mono-retro text-[#e87a38]">${escapeHtml(item.time)}</strong> ${escapeHtml(item.text)}</span>
+          <button onclick="deleteAgenda('${selectedDateKey}', ${item.id})" class="text-red-500 font-bold">✕</button>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function addAgenda() {
+      const time = document.getElementById('agenda-time').value.trim() || '09.00';
+      const text = document.getElementById('agenda-text').value.trim();
+      if (!text) return;
+      if (!state.agendas[selectedDateKey]) state.agendas[selectedDateKey] = [];
+      state.agendas[selectedDateKey].push({ id: Date.now(), time, text });
+      document.getElementById('agenda-text').value = '';
+      saveState();
+      renderCalendar();
+    }
+
+    function deleteAgenda(key, id) {
+      if (!state.agendas[key]) return;
+      state.agendas[key] = state.agendas[key].filter(x => x.id !== id);
+      saveState();
+      renderCalendar();
+    }
+
+    /* ============================================================
+       10. QUOTES & MOTOR SERVICE
+    ============================================================ */
+    function renderQuote() {
+      const q = QUOTES[state.quoteIndex % QUOTES.length];
+      document.getElementById('quote-text').textContent = q.text;
+      document.getElementById('quote-author').textContent = q.author;
+    }
+
+    function nextQuote() {
+      state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+      saveState();
+      renderQuote();
+    }
+
+    function renderMotor() {
+      document.getElementById('motor-name').textContent = state.motor.name;
+      document.getElementById('motor-odo').textContent = state.motor.odo.toLocaleString('id-ID');
+
+      let needsService = false;
+      const container = document.getElementById('motor-items');
+      container.innerHTML = '';
+
+      state.motor.items.forEach(item => {
+        const used = state.motor.odo - item.lastOdo;
+        const remain = item.interval - used;
+        const warn = remain <= 300;
+        if (warn) needsService = true;
+
+        const row = document.createElement('div');
+        row.innerHTML = `
+          <div class="font-bold text-[#1e1e1e]">${escapeHtml(item.name)}</div>
+          <div class="flex items-center gap-1 text-[9.5px] ${warn ? 'text-red-700 font-bold' : 'text-[#1e1e1e]/75'}">
+            <span class="w-1.5 h-1.5 rounded-full ${warn ? 'bg-red-600' : 'bg-green-700'}"></span>
+            <span>${remain > 0 ? `sisa ${remain.toLocaleString('id-ID')} km` : 'Waktunya servis!'}</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      const badge = document.getElementById('motor-status-badge');
+      if (needsService) {
+        badge.textContent = 'PERLU SERVIS';
+        badge.className = 'inline-block text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#1e1e1e] bg-red-300 text-[#1e1e1e] mb-2';
+      } else {
+        badge.textContent = 'SEMUA AMAN';
+        badge.className = 'inline-block text-[9px] font-bold px-2 py-0.5 rounded-full border border-[#1e1e1e] bg-[#c9d8b6] text-[#1e1e1e] mb-2';
+      }
+    }
+
+    function openMotorModal() {
+      document.getElementById('input-motor-name').value = state.motor.name;
+      document.getElementById('input-motor-odo').value = state.motor.odo;
+      const list = document.getElementById('modal-motor-items');
+      list.innerHTML = '';
+      state.motor.items.forEach((item, idx) => {
+        list.innerHTML += `
+          <label class="flex items-center gap-2 bg-white border border-[#1e1e1e] rounded-lg p-2 text-xs cursor-pointer">
+            <input type="checkbox" id="motor-reset-${idx}" class="w-4 h-4 accent-[#4e5d42]" />
+            <span class="font-bold">${escapeHtml(item.name)}</span>
+            <span class="ml-auto text-[10px] text-gray-500">Interval ${item.interval} km</span>
+          </label>
+        `;
+      });
+      openModal('motor-modal');
+    }
+
+    function saveMotorData() {
+      state.motor.name = document.getElementById('input-motor-name').value.trim() || 'Motor';
+      const newOdo = Math.max(0, parseInt(document.getElementById('input-motor-odo').value) || 0);
+      state.motor.odo = newOdo;
+      state.motor.items.forEach((item, idx) => {
+        const cb = document.getElementById(`motor-reset-${idx}`);
+        if (cb && cb.checked) item.lastOdo = newOdo;
+      });
+      saveState();
+      renderMotor();
+      closeModal('motor-modal');
+      showToast('Data servis motor diperbarui!');
+    }
+
+    /* ============================================================
+       11. FOKUS FM (POMODORO + WEB AUDIO CHIME & RAIN)
+    ============================================================ */
+    let pomoMode = 'FOKUS'; // FOKUS | JEDA
+    let pomoSession = 1;
+    let pomoSeconds = 25 * 60;
+    let pomoRunning = false;
+    let pomoInterval = null;
+
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomo-timer').textContent = `${m}:${s}`;
+      document.getElementById('pomo-mode-label').textContent = pomoMode;
+      document.getElementById('pomo-session-label').textContent = `SESI ${pomoSession}/4`;
+      document.getElementById('pomo-play-btn').textContent = pomoRunning ? '⏸' : '▶';
+    }
+
+    function togglePomodoro() {
+      pomoRunning = !pomoRunning;
+      if (pomoRunning) {
+        pomoInterval = setInterval(() => {
+          if (pomoSeconds > 0) {
+            pomoSeconds--;
+            updatePomoUI();
+          } else {
+            playBellChime();
+            skipPomodoro();
+          }
+        }, 1000);
+      } else {
+        clearInterval(pomoInterval);
+      }
+      updatePomoUI();
+    }
+
+    function resetPomodoro() {
+      pomoRunning = false;
+      clearInterval(pomoInterval);
+      pomoSeconds = pomoMode === 'FOKUS' ? 25 * 60 : 5 * 60;
+      updatePomoUI();
+    }
+
+    function skipPomodoro() {
+      pomoRunning = false;
+      clearInterval(pomoInterval);
+      if (pomoMode === 'FOKUS') {
+        pomoMode = 'JEDA';
+        pomoSeconds = 5 * 60;
+        showToast('Waktunya Jeda 5 menit! ☕');
+      } else {
+        pomoMode = 'FOKUS';
+        pomoSession = pomoSession >= 4 ? 1 : pomoSession + 1;
+        pomoSeconds = 25 * 60;
+        showToast(`Mulai Sesi Fokus ${pomoSession}/4! 🔥`);
+      }
+      updatePomoUI();
+    }
+
+    function playBellChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.3);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.2);
+      } catch (e) {}
+    }
+
+    // Rain Ambient Synthesizer (Web Audio API)
+    let rainCtx = null;
+    let rainNode = null;
+    let rainPlaying = false;
+
+    function toggleAmbientSound() {
+      if (!rainPlaying) {
+        try {
+          rainCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const bufferSize = 2 * rainCtx.sampleRate;
+          const noiseBuffer = rainCtx.createBuffer(1, bufferSize, rainCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 2.5;
+          }
+          const whiteNoise = rainCtx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          whiteNoise.loop = true;
+
+          const filter = rainCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 650;
+
+          const gain = rainCtx.createGain();
+          gain.gain.value = 0.12;
+
+          whiteNoise.connect(filter);
+          filter.connect(gain);
+          gain.connect(rainCtx.destination);
+          whiteNoise.start(0);
+          rainNode = whiteNoise;
+          rainPlaying = true;
+          document.getElementById('ambient-label').textContent = 'SUARA HUJAN: NYALA';
+        } catch (e) {
+          showToast('Audio tidak didukung di browser ini.');
+        }
+      } else {
+        if (rainNode) rainNode.stop();
+        if (rainCtx) rainCtx.close();
+        rainPlaying = false;
+        document.getElementById('ambient-label').textContent = 'SUARA HUJAN: MATI';
+      }
+    }
+
+    /* ============================================================
+       12. JOURNAL MODAL
+    ============================================================ */
+    function openJournalModal() {
+      const todayKey = getDateKey();
+      const now = new Date();
+      document.getElementById('journal-editor-date').textContent = `${HARI[now.getDay()]}, ${now.getDate()} ${BULAN[now.getMonth()]} ${now.getFullYear()}`;
+      document.getElementById('journal-textarea').value = state.journals[todayKey] || '';
+      renderJournalArchive();
+      openModal('journal-modal');
+    }
+
+    function saveJournalEntry() {
+      const todayKey = getDateKey();
+      state.journals[todayKey] = document.getElementById('journal-textarea').value.trim();
+      saveState();
+      renderJournalArchive();
+      showToast('Jurnal hari ini tersimpan! 📓');
+    }
+
+    function renderJournalArchive() {
+      const list = document.getElementById('journal-archive-list');
+      const keys = Object.keys(state.journals).filter(k => state.journals[k]).sort().reverse();
+      list.innerHTML = '';
+      if (keys.length === 0) {
+        list.innerHTML = '<div class="italic text-gray-400">Belum ada arsip jurnal.</div>';
+        return;
+      }
+      keys.forEach(k => {
+        const div = document.createElement('div');
+        div.onclick = () => {
+          document.getElementById('journal-textarea').value = state.journals[k];
+          document.getElementById('journal-editor-date').textContent = `Arsip: ${k}`;
+        };
+        div.className = 'bg-white border border-[#1e1e1e] rounded-lg p-2 cursor-pointer hover:bg-[#ede8df]';
+        div.innerHTML = `
+          <div class="font-mono-retro font-bold text-[10px] text-[#6e4c36]">${k}</div>
+          <div class="truncate text-gray-700">${escapeHtml(state.journals[k])}</div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    /* ============================================================
+       13. WINDOW SKY & SLEEPING CAT
+    ============================================================ */
+    const SKY_MODES = [
+      { bg: '#1b263b', label: 'MALAM BERBINTANG', night: true },
+      { bg: '#e08e5a', label: 'SENJA HANGAT', night: false },
+      { bg: '#87b5d6', label: 'PAGI CERAH', night: false }
+    ];
+    let skyIndex = 0;
+
+    function cycleWindowSky() {
+      skyIndex = (skyIndex + 1) % SKY_MODES.length;
+      const mode = SKY_MODES[skyIndex];
+      document.getElementById('window-sky-bg').setAttribute('fill', mode.bg);
+      document.getElementById('window-caption').textContent = mode.label;
+      document.getElementById('sky-night-elements').classList.toggle('hidden', !mode.night);
+      document.getElementById('sky-day-elements').classList.toggle('hidden', mode.night);
+    }
+
+    function petCat() {
+      const layer = document.getElementById('cat-hearts');
+      const el = document.createElement('div');
+      el.className = 'absolute bottom-14 left-1/2 -translate-x-1/2 text-xs font-bold text-[#e87a38] animate-float-up';
+      el.textContent = '❤️ Purr~';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    /* ============================================================
+       14. TATAP MUKA (CAMERA, MIC, SCREEN SHARE, BROADCASTCHANNEL)
+    ============================================================ */
+    let localStream = null;
+    let isMicMuted = false;
+    let isMirrored = true;
+    let isScreenSharing = false;
+    let virtualBuddyActive = false;
+    let roomCode = 'MEJA-' + Math.floor(1000 + Math.random() * 9000);
+
+    // BroadcastChannel for 2-tab live chat & reactions
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('meja-kerja-tatap-muka') : null;
+
+    if (channel) {
+      channel.onmessage = (e) => {
+        const data = e.data;
+        if (data.type === 'chat') {
+          appendChatMessage(data.sender, data.text, false);
+        } else if (data.type === 'reaction') {
+          spawnReaction(data.emoji);
+        } else if (data.type === 'join') {
+          document.getElementById('peer-status-text').textContent = 'Teman dari tab lain terhubung! 🎉';
+          showToast('Teman baru bergabung di Ruang Tatap Muka!');
+        }
+      };
+    }
+
+    function updateMediaUI() {
+      const active = !!localStream;
+      const wVid = document.getElementById('widget-video');
+      const mVid = document.getElementById('modal-local-video');
+      const wPh = document.getElementById('widget-cam-placeholder');
+      const mPh = document.getElementById('modal-local-placeholder');
+
+      if (active) {
+        wVid.srcObject = localStream;
+        mVid.srcObject = localStream;
+        wVid.classList.remove('hidden');
+        mVid.classList.remove('hidden');
+        wPh.classList.add('hidden');
+        mPh.classList.add('hidden');
+        document.getElementById('widget-live-tag').classList.remove('hidden');
+        document.getElementById('widget-cam-dot').className = 'w-2.5 h-2.5 rounded-full bg-red-500 border border-[#1e1e1e] animate-pulse';
+        document.getElementById('header-live-dot').className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+        document.getElementById('header-live-text').textContent = 'LIVE';
+        document.getElementById('header-live-badge').className = 'flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono-retro border border-[#1e1e1e] bg-red-100 text-red-700';
+      } else {
+        wVid.srcObject = null;
+        mVid.srcObject = null;
+        wVid.classList.add('hidden');
+        mVid.classList.add('hidden');
+        wPh.classList.remove('hidden');
+        mPh.classList.remove('hidden');
+        document.getElementById('widget-live-tag').classList.add('hidden');
+        document.getElementById('widget-cam-dot').className = 'w-2.5 h-2.5 rounded-full bg-gray-400 border border-[#1e1e1e]';
+        document.getElementById('header-live-dot').className = 'w-2 h-2 rounded-full bg-gray-500';
+        document.getElementById('header-live-text').textContent = 'OFFLINE';
+        document.getElementById('header-live-badge').className = 'flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono-retro border border-[#1e1e1e] bg-gray-200 text-gray-700';
+      }
+
+      document.getElementById('widget-mic-muted-tag').classList.toggle('hidden', !active || !isMicMuted);
+    }
+
+    async function toggleCamera() {
+      if (localStream && !isScreenSharing) {
+        localStream.getTracks().forEach(t => t.stop());
+        localStream = null;
+        updateMediaUI();
+        showToast('Kamera dimatikan.');
+        return;
+      }
+      try {
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        isScreenSharing = false;
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        isMicMuted = false;
+        updateMediaUI();
+        showToast('Kamera & Mikrofon aktif! 📹');
+      } catch (err) {
+        document.getElementById('widget-cam-status').textContent = 'Izin kamera ditolak / tidak ditemukan.';
+        showToast('Tidak dapat mengakses kamera. Periksa izin browser.');
+      }
+    }
+
+    function toggleMic() {
+      if (!localStream) return showToast('Nyalakan kamera terlebih dahulu.');
+      const audioTracks = localStream.getAudioTracks();
+      if (audioTracks.length === 0) return showToast('Mikrofon tidak tersedia.');
+      isMicMuted = !isMicMuted;
+      audioTracks.forEach(t => (t.enabled = !isMicMuted));
+      updateMediaUI();
+      showToast(isMicMuted ? 'Mikrofon dibisukan 🔇' : 'Mikrofon aktif 🎙️');
+    }
+
+    async function toggleScreenShare() {
+      try {
+        const screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+        if (localStream) localStream.getTracks().forEach(t => t.stop());
+        localStream = screenStream;
+        isScreenSharing = true;
+        isMirrored = false;
+        document.getElementById('widget-video').classList.remove('mirror-video');
+        document.getElementById('modal-local-video').classList.remove('mirror-video');
+        screenStream.getVideoTracks()[0].onended = () => {
+          localStream = null;
+          isScreenSharing = false;
+          updateMediaUI();
+        };
+        updateMediaUI();
+        showToast('Berbagi layar aktif! 🖥️');
+      } catch (e) {
+        showToast('Berbagi layar dibatalkan.');
+      }
+    }
+
+    function toggleMirror() {
+      isMirrored = !isMirrored;
+      document.getElementById('widget-video').classList.toggle('mirror-video', isMirrored);
+      document.getElementById('modal-local-video').classList.toggle('mirror-video', isMirrored);
+      showToast(isMirrored ? 'Mode Cermin: ON 🪞' : 'Mode Cermin: OFF');
+    }
+
+    function openMeetingModal() {
+      document.getElementById('room-code-badge').textContent = `KODE: ${roomCode}`;
+      openModal('meeting-modal');
+      if (channel) channel.postMessage({ type: 'join', room: roomCode });
+    }
+
+    function closeMeetingModal() {
+      closeModal('meeting-modal');
+    }
+
+    function generateRoomCode() {
+      roomCode = 'MEJA-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('room-code-badge').textContent = `KODE: ${roomCode}`;
+      showToast(`Kode ruang baru: ${roomCode}`);
+    }
+
+    function copyInviteLink() {
+      const link = `${window.location.href.split('#')[0]}#ruang=${roomCode}`;
+      const temp = document.createElement('textarea');
+      temp.value = `Yuk tatap muka & fokus bareng di Meja Kerja! Kode: ${roomCode} (${link})`;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Link undangan disalin ke clipboard! 🔗');
+    }
+
+    function toggleVirtualBuddy() {
+      virtualBuddyActive = !virtualBuddyActive;
+      document.getElementById('peer-virtual-view').classList.toggle('hidden', !virtualBuddyActive);
+      document.getElementById('peer-waiting-view').classList.toggle('hidden', virtualBuddyActive);
+      document.getElementById('peer-name-tag').textContent = virtualBuddyActive ? 'Teman Fokus (Virtual)' : 'Lawan Bicara';
+    }
+
+    function sendReaction(emoji) {
+      spawnReaction(emoji);
+      if (channel) channel.postMessage({ type: 'reaction', emoji });
+    }
+
+    function spawnReaction(emoji) {
+      const layer = document.getElementById('meeting-reactions-layer');
+      const el = document.createElement('div');
+      el.className = 'absolute bottom-14 text-3xl animate-float-up';
+      el.style.left = `${20 + Math.random() * 60}%`;
+      el.textContent = emoji;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1500);
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('meeting-chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      appendChatMessage('Anda', text, true);
+      if (channel) channel.postMessage({ type: 'chat', sender: 'Teman', text });
+      input.value = '';
+    }
+
+    document.getElementById('meeting-chat-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMessage();
+    });
+
+    function appendChatMessage(sender, text, isSelf) {
+      const list = document.getElementById('meeting-chat-list');
+      const div = document.createElement('div');
+      div.className = `p-2 rounded-lg border border-[#1e1e1e] ${isSelf ? 'bg-[#c9d8b6] ml-4' : 'bg-white mr-4'}`;
+      div.innerHTML = `<div class="text-[10px] font-bold text-gray-600">${escapeHtml(sender)}</div><div>${escapeHtml(text)}</div>`;
+      list.appendChild(div);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    /* ============================================================
+       15. INITIALIZATION
+    ============================================================ */
+    function init() {
+      document.getElementById('deadline-date').value = getDateKey();
+      updateClock();
+      setInterval(updateClock, 1000);
+      setInterval(renderSchedule, 60000);
+
+      renderTasks();
+      renderStickies();
+      renderPolaroids();
+      renderSchedule();
+      renderDeadlines();
+      renderCalendar();
+      renderQuote();
+      renderMotor();
+      updatePomoUI();
+      updateMediaUI();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
